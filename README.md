@@ -234,7 +234,7 @@ On first run, open `opencode` and use `/connect` to authenticate a provider.
 
 ### Agent Skills
 
-Home Manager links `agent-skills/` to `~/.agents/skills`, the global discovery path shared by OMP and Zed, and links each skill into `~/.claude/skills` for Claude Code. Zed needs no additional skill-path setting.
+Home Manager links `agent-skills/` to `~/.agents/skills`, the global discovery path shared by OMP and Zed, and links each skill into `~/.claude/skills` for Claude Code and `~/.gemini/config/skills` for the Antigravity CLI (`agy`). Zed needs no additional skill-path setting.
 
 ### Pi
 
