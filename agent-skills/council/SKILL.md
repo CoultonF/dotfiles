@@ -25,6 +25,15 @@ Give each delegate the request and relevant context. For review or feedback,
 keep their work read-only. Collect their responses and summarize the useful
 findings, disagreements, and recommended next steps.
 
+When delegates must stay read-only, say so in the brief, not through the
+harness. In T3 Code, leave `interactionMode` and `runtimeMode` unset so each
+delegate inherits your modes. Never pass `interactionMode: "plan"` or a
+narrower `runtimeMode`: those can stop the delegate for human approval on
+Bash and MCP calls, including database queries. If you are in Plan mode or a supervised
+runtime mode yourself, tell the user the delegates may stop for approval. When
+the task needs data, tell delegates they may run read-only database queries
+without asking.
+
 For a code review, ask each delegate for a score out of 10.
 Count each full review pass as one round.
 A fresh review after fixes starts a new round.
