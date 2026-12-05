@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import stat
+import subprocess
 import sys
 import tempfile
 import tomllib
@@ -99,7 +100,7 @@ def agy_entry(name, server, previous):
     return entry
 
 
-def sync_json(path, servers, *, agy=False):
+def sync_json(path, servers, *, agy=False, remove=()):
     path = path.resolve()
     if agy and path.is_relative_to(DOTFILES):
         raise ValueError("agy configuration must be outside the dotfiles checkout")
@@ -113,6 +114,8 @@ def sync_json(path, servers, *, agy=False):
         raise ValueError("expected an mcpServers object")
 
     merged = existing.copy()
+    for name in remove:
+        merged.pop(name, None)
     for name, server in servers.items():
         entry = agy_entry(name, server, existing.get(name)) if agy else server
         if entry is not None:
@@ -227,7 +230,7 @@ def toml_value(value):
     return toml_string(value)
 
 
-def sync_codex(path, servers):
+def sync_codex(path, servers, *, remove=()):
     path = path.resolve()
     source, mode = read_config(path)
     tomllib.loads(source)
@@ -236,9 +239,9 @@ def sync_codex(path, servers):
         for name, server in servers.items()
         if (entry := codex_entry(name, server)) is not None
     }
-    if not entries:
+    if not entries and not remove:
         return
-    updated = without_codex_tables(source, entries.keys())
+    updated = without_codex_tables(source, entries.keys() | set(remove))
     if updated and not updated.endswith("\n"):
         updated += "\n"
     tables = []
@@ -265,14 +268,38 @@ def main():
         return 1
 
     home = Path.home()
+    outlook = {}
+    remove = ("outlook",)
+    try:
+        result = subprocess.run(
+            [sys.executable, str(DOTFILES / "bin/outlook-mcp"), "check"],
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL, timeout=35,
+        )
+        if result.returncode == 0:
+            outlook["outlook"] = {
+                "command": sys.executable,
+                "args": [str(DOTFILES / "bin/outlook-mcp"), "serve"],
+            }
+            if os.environ.get("MS365_MCP_CLIENT_ID"):
+                outlook["outlook"]["env"] = {
+                    "MS365_MCP_CLIENT_ID": "${MS365_MCP_CLIENT_ID}"
+                }
+            servers.update(outlook)
+            remove = ()
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    if remove:
+        warn("Outlook skipped: no verified login; run bin/outlook-mcp login to enable it")
     codex_home = Path(os.environ.get("CODEX_HOME") or home / ".codex")
     targets = (
-        ("Claude Code", lambda: sync_json(home / ".claude.json", servers)),
-        ("Codex", lambda: sync_codex(codex_home / "config.toml", servers)),
+        ("Claude Code", lambda: sync_json(home / ".claude.json", servers, remove=remove)),
+        ("Codex", lambda: sync_codex(codex_home / "config.toml", servers, remove=remove)),
+        ("Gemini CLI", lambda: sync_json(home / ".gemini/settings.json", outlook, remove=remove)),
         (
             "agy",
             lambda: sync_json(
-                home / ".gemini/config/mcp_config.json", servers, agy=True
+                home / ".gemini/config/mcp_config.json", servers, agy=True, remove=remove
             ),
         ),
     )

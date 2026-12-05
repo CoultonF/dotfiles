@@ -283,6 +283,38 @@ In a devpod, put keys the T3 server's agents need in `$T3CODE_HOME/keys.env`
 (`/workspace/.t3-home/keys.env`, mode `0600`, `KEY=value` lines). `t3-devpod start`
 loads it, so it survives rebuilds; run `t3-devpod restart` after editing it.
 
+#### Outlook MCP (opt-in)
+
+On a workstation where you want email access, run:
+
+```bash
+~/.dotfiles/bin/outlook-mcp login
+```
+
+This installs the pinned [Microsoft 365 MCP server](https://github.com/softeria/ms-365-mcp-server)
+with Bun and starts Microsoft sign-in for `cfraser@myijack.com`. Node.js is required
+to run it. Your organization's consent policy may require administrator approval.
+If using your own public-client Entra app, export `MS365_MCP_CLIENT_ID` for both
+login and agent processes. No client secret is required for device-code login.
+
+After login, `bin/sync-mcp` registers `outlook` for Claude Code, Codex, Gemini CLI
+(`~/.gemini/settings.json`), and Antigravity. Restart the agents to load it.
+It exposes email reads, new/reply/forward drafts, message updates, and attachment
+reads/additions. It does not expose send or delete tools and requests no
+`Mail.Send` scope. Microsoft `Mail.ReadWrite` is broader than drafts;
+`update-mail-message` can also change properties of existing messages.
+
+Both installers run the same credential check: without an installed server and
+a cached login that Microsoft verifies for this account, Outlook is skipped
+and any previous `outlook` registration is removed. They never install the
+package or initiate sign-in. Network failures also skip it; rerun `bin/sync-mcp`
+once connectivity is restored. Other MCP entries and agent settings are preserved.
+
+The package lives under `~/.local/share/dotfiles-outlook`; credentials live under
+`~/.config/dotfiles-outlook`, outside this repository. Do not copy these directories
+into DevPods. `bin/outlook-mcp check` silently exits zero for a verified login
+and nonzero otherwise, without downloading anything or opening a login prompt.
+
 #### OMP keybindings
 
 | Key                 | Action                                         |
