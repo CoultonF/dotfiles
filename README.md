@@ -279,9 +279,14 @@ Export `POSTHOG_PERSONAL_API_KEY` in your environment. Claude Code and Codex
 resolve it at runtime. The Antigravity CLI stores the expanded key in its
 mode-`0600` config file. Rerun `bin/sync-mcp` with the new key after it changes.
 
-In a devpod, put keys the T3 server's agents need in `$T3CODE_HOME/keys.env`
-(`/workspace/.t3-home/keys.env`, mode `0600`, `KEY=value` lines). `t3-devpod start`
-loads it, so it survives rebuilds; run `t3-devpod restart` after editing it.
+T3 Code's agents get only the T3 server's environment, not your login shell's, so
+put keys they need in `$T3CODE_HOME/keys.env` (mode `0600`, `KEY=value` lines):
+
+- On a Linux workstation, T3 runs as the `t3code.service` user unit, and Home
+  Manager adds a drop-in that loads `~/.t3/keys.env`. Run
+  `systemctl --user restart t3code.service` after editing it.
+- In a devpod, use `/workspace/.t3-home/keys.env`. `t3-devpod start` loads it, so it
+  survives rebuilds; run `t3-devpod restart` after editing it.
 
 #### Outlook MCP (opt-in)
 
