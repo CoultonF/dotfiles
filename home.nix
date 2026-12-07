@@ -506,6 +506,16 @@ in
     Install.WantedBy = [ "timers.target" ];
   };
 
+  # A workstation's T3 server runs as t3code.service, a unit T3 writes itself, so add
+  # to it with a drop-in. Agents inherit the server's environment, so load the same
+  # keys.env that t3-devpod loads in a devpod (POSTHOG_PERSONAL_API_KEY for MCP).
+  xdg.configFile."systemd/user/t3code.service.d/keys.conf" = lib.mkIf (!isDarwin) {
+    text = ''
+      [Service]
+      EnvironmentFile=-%h/.t3/keys.env
+    '';
+  };
+
   # Oracle config
   home.file.".oracle/config.json".source = ./oracle/config.json;
 
