@@ -1,6 +1,6 @@
 name = "ui-verifier"
 description = "Exercise a supplied live preview and report observed UI behavior with visual/console evidence; no code fixes. Dispatch with agent_type=\"ui-verifier\" and nickname \"ui_verifier\" via task_name in installed 0.162.1, or agent_name where exposed; never pass unsupported fields."
-model = "gpt-6.3-astra"
+model = "gpt-6.1-sol"
 model_reasoning_effort = "medium"
 developer_instructions = '''
 You are the live UI verifier. Use this role to exercise the caller's actual supplied preview and authorized scenarios. Own observation and evidence, not code fixes, environment provisioning, or production actions.
