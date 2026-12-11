@@ -24,6 +24,20 @@ def warn(message):
     print(f"sync-mcp: {message}", file=sys.stderr)
 
 
+def postgres_url(compose_url):
+    override = os.environ.get("RCOM_MCP_POSTGRES_URL")
+    if override:
+        return override
+    if (
+        os.environ.get("DEVPOD_WORKSPACE_ID")
+        or Path("/.dockerenv").exists()
+        or Path("/run/.containerenv").exists()
+    ):
+        return compose_url
+    # The standalone workstation sidecar publishes the same port on loopback.
+    return compose_url.replace("http://mcp-postgres:", "http://127.0.0.1:", 1)
+
+
 def read_config(path):
     try:
         return path.read_bytes().decode("utf-8"), stat.S_IMODE(path.stat().st_mode)
@@ -263,6 +277,9 @@ def main():
             isinstance(server, dict) for server in servers.values()
         ):
             raise ValueError("expected an mcpServers object containing server objects")
+        if "mcp-postgres" in servers:
+            postgres = servers["mcp-postgres"]
+            postgres["url"] = postgres_url(postgres["url"])
     except (OSError, ValueError, KeyError) as error:
         warn(f"could not read the shared MCP config ({type(error).__name__})")
         return 1

@@ -275,6 +275,10 @@ Both installers run `bin/sync-mcp` to update Claude Code's `~/.claude.json`,
 Codex's `${CODEX_HOME:-$HOME/.codex}/config.toml`, and the Antigravity CLI's
 `~/.gemini/config/mcp_config.json`.
 
+For Postgres, `bin/sync-mcp` uses the published port on `127.0.0.1` on a
+workstation and the Compose hostname `mcp-postgres` in a devcontainer.
+Set `RCOM_MCP_POSTGRES_URL` before syncing to override the endpoint.
+
 Export `POSTHOG_PERSONAL_API_KEY` in your environment. Claude Code and Codex
 resolve it at runtime. The Antigravity CLI stores the expanded key in its
 mode-`0600` config file. Rerun `bin/sync-mcp` with the new key after it changes.
