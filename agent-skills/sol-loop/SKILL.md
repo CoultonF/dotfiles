@@ -6,7 +6,7 @@ description: Use when the user says "sol loop".
 # sol-loop
 
 This is a workflow for making your code changes more correct before (or
-sometimes after) filing a pull request. tl;dr - use OpenAI's GPT Sol and
+sometimes after) filing a pull request. tl;dr - use OpenAI's GPT Astra and
 Google's Gemini Neon to review your code in a loop.
 
 Make the most minimal possible changes to appease the reviewers. Be careful
@@ -21,7 +21,7 @@ of scope creep and don't be scared to push back.
   the user asks.
 - Stop early if a round returns only nits. Declined nits and comment,
   doc, or format-only fixes need no new round.
-- Two reviewers per round, Sol and Neon, run in parallel. Neither may start
+- Two reviewers per round, Astra and Neon, run in parallel. Neither may start
   subagents or reviewers.
 - Keep a ledger: id, reviewer, severity, outcome, usage if returned. Never
   guess it. One entry per issue; if both reviewers raise it, list both.
@@ -45,12 +45,12 @@ Use one diff command all rounds. State intent and out-of-scope in 1-2
 sentences. Run covering checks. Do not send code this change breaks. Note
 missing or pre-failing checks in the brief.
 
-## 2. Start Sol and Neon
+## 2. Start Astra and Neon
 
-In T3, call `orchestrator_capabilities`. Pick the latest Sol and the latest
+In T3, call `orchestrator_capabilities`. Pick the latest Astra and the latest
 Gemini Neon (Antigravity provider) unless the user named versions. Do not
 hardcode an ID. Run both at `xhigh` effort: set each model's effort option
-in `target.options` (Sol: `reasoningEffort`, Neon: `thought_level`; use the
+in `target.options` (Astra: `reasoningEffort`, Neon: `thought_level`; use the
 names `orchestrator_capabilities` lists). If a model does not offer `xhigh`,
 tell the user and use its highest level below it. Record provider, model,
 and effort only if exposed. Each round, start both with `delegate_task`
@@ -60,8 +60,8 @@ per round. `childThreadId` is storage, not the next target. Do not use
 
 If T3 tools are not listed, try one direct capability call. Outside T3, use
 native subagents and keep their IDs. In Claude Code, use a custom subagent
-only if it is set up to run that model. If no route runs Sol, report the
-blocker. If no route runs Neon, tell the user and continue with Sol alone.
+only if it is set up to run that model. If no route runs Astra, report the
+blocker. If no route runs Neon, tell the user and continue with Astra alone.
 Do not substitute a model.
 
 Do not edit scoped files while either review runs. Wait for the notices.
@@ -69,12 +69,12 @@ When one result arrives, check its findings while the other runs. Do not
 poll or start extra reviewers. Timeout, error, or no reply is not approval.
 On failure, cancel that reviewer, verify stop, restart it with the ledger.
 
-Round 1 brief (T3 children get no history). Use id prefix `S` for Sol and
+Round 1 brief (T3 children get no history). Use id prefix `A` for Astra and
 `N` for Neon:
 
 ```
 Review only. Do not edit, commit, push, comment on PRs, or start subagents.
-Id prefix: <S|N>
+Id prefix: <A|N>
 Repo: <abs path> Base: <sha> Intent: <intent> Out of scope: <scope> Checks: <results>
 See: git diff <base> [-- <paths>]; git status --short (read untracked).
 Read surrounding code. Find bugs, broken callers, mismatch with intent.
@@ -124,7 +124,7 @@ Do not push during the loop. Push after agreement only if the user asked
 to push, ship, or update the PR. If you push to a PR, add above the model
 blurb:
 
-`Reviewed with sol-loop: <N> rounds with <Sol model> and <Neon model>. Verdicts: Sol approved, Neon approved`.
+`Reviewed with sol-loop: <N> rounds with <Astra model> and <Neon model>. Verdicts: Astra approved, Neon approved`.
 
 Name only the reviewers that ran. Add `on <effort>` only if verified.
 

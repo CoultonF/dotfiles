@@ -5,7 +5,8 @@
 # adds the Claude, Antigravity (agy) and Codex providers, and favorites the Codex models
 # OMP's modelRoles use in omp/agent/config.yml, in
 # $T3CODE_HOME/userdata/settings.json (default ~/.t3). Only keys the file lacks
-# are filled in, and the old OMP provider is removed.
+# are filled in. Existing Sol favorites are migrated to Astra 6.3, and the old
+# OMP provider is removed.
 # Run before T3 starts: `t3-devpod start` calls it on devpods and home-manager
 # activation calls it on macOS.
 set -euo pipefail
@@ -21,8 +22,8 @@ defaults='{
     "codex": { "driver": "codex", "enabled": true }
   },
   "favorites": [
+    { "provider": "codex", "model": "gpt-6.3-astra" },
     { "provider": "codex", "model": "gpt-6.2-astra" },
-    { "provider": "codex", "model": "gpt-6.2-sol" },
     { "provider": "codex", "model": "gpt-6-luna" }
   ]
 }'
@@ -48,7 +49,21 @@ if [ -s "$settings" ]; then
 fi
 
 # `*` merges objects recursively with the right side winning: existing settings.
-merged="$(jq --argjson d "$defaults" '$d * . | del(.providerInstances.omp)' <<<"$current")"
+merged="$(jq --argjson d "$defaults" '
+  def codex_favorite($model):
+    if type == "object" then .provider == "codex" and .model == $model else false end;
+
+  $d * . | del(.providerInstances.omp)
+  | if (.favorites | type) == "array" then
+      .favorites |= (
+        if any(.[]; codex_favorite("gpt-6.3-astra")) then
+          map(select(codex_favorite("gpt-6.2-sol") | not))
+        else
+          map(if codex_favorite("gpt-6.2-sol") then .model = "gpt-6.3-astra" else . end)
+        end
+      )
+    else . end
+' <<<"$current")"
 [ "$(jq -S . <<<"$merged")" = "$(jq -S . <<<"$current")" ] && exit 0
 
 mkdir -p "$(dirname "$settings")"

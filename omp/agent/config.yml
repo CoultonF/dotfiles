@@ -2,25 +2,25 @@ disabledProviders:
   - claude-plugins
 modelRoles:
   default: openai-codex/gpt-6.2-astra:medium
-  smol: openai-codex/gpt-6.2-sol:low
+  smol: openai-codex/gpt-6.3-astra:low
   fast: openai-codex/gpt-6-luna:medium
-  simple: openai-codex/gpt-6.2-sol:medium
-  balanced: openai-codex/gpt-6.2-sol:high
+  simple: openai-codex/gpt-6.3-astra:medium
+  balanced: openai-codex/gpt-6.3-astra:high
   slow: openai-codex/gpt-6.2-astra:high
   plan: openai-codex/gpt-6.2-astra:medium
   commit: openai-codex/gpt-6-luna:high
   vision: openai-codex/gpt-6-luna:high
   tiny: openai-codex/gpt-6-luna:low
-  task: openai-codex/gpt-6.2-sol:medium
+  task: openai-codex/gpt-6.3-astra:medium
   scout: openai-codex/gpt-6-luna:low
   mechanical: openai-codex/gpt-6-luna:high
-  review: openai-codex/gpt-6.2-sol:high
+  review: openai-codex/gpt-6.3-astra:high
   security: openai-codex/gpt-6.2-astra:high
   advisor: openai-codex/gpt-6.2-astra:medium
   implementer_lite: openai-codex/gpt-6-luna:medium
   background_planner: openai-codex/gpt-6.2-astra:high
-  research: openai-codex/gpt-6.2-sol:high
-  ui_verify: openai-codex/gpt-6.2-sol:medium
+  research: openai-codex/gpt-6.3-astra:high
+  ui_verify: openai-codex/gpt-6.3-astra:medium
 modelTags:
   fast:
     name: Fast

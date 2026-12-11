@@ -25,7 +25,7 @@ interfaces, constraints, acceptance criteria, known evidence, and verification o
 |---|---|---|
 | `quick-scout` | haiku / low | A narrow factual question needs paths, callers, and a short trace, not a redesign. |
 | `implementer-lite` | haiku / medium | The local change is decided or follows an established pattern. |
-| `implementer` | GPT Sol 6.2 / high | One coherent behavior change needs implementation within agreed files and interfaces. |
+| `implementer` | GPT-6.3 Astra / high | One coherent behavior change needs implementation within agreed files and interfaces. |
 | `reviewer` | opus / high | A supplied diff needs independent, evidence-backed defect review. |
 | `background-planner` | opus / high | A change needs a recommendation, ordered edits, affected callers, and acceptance checks. |
 | `evidence-researcher` | sonnet / high | One decision needs dated, versioned sources and contradictions resolved. |
@@ -33,13 +33,13 @@ interfaces, constraints, acceptance criteria, known evidence, and verification o
 
 ### Implementation
 
-- **Implement with GPT Sol 6.2 on high.** In T3, start implementers with
-  `delegate_task` on the Codex provider, model `gpt-6.2-sol`,
+- **Implement with GPT-6.3 Astra on high.** In T3, start implementers with
+  `delegate_task` on the Codex provider, model `gpt-6.3-astra`,
   `reasoningEffort: high`, and the `implementer` brief above. Elsewhere, use a
-  native route that runs Sol 6.2. If none does, report it rather than falling
+  native route that runs GPT-6.3 Astra. If none does, report it rather than falling
   back to the Sonnet `implementer` agent.
 - **Parallelize implementation as much as possible.** Split the work into
-  independent pieces that own disjoint files or interfaces, and start one Sol
+  independent pieces that own disjoint files or interfaces, and start one Astra
   implementer per piece at once. Run a piece only after the pieces it depends on
   land. Never give two concurrent implementers the same file. When pieces share a
   checkout, give each its own worktree (`isolation: "worktree"`). The parent
