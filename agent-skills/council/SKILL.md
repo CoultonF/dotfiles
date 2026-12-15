@@ -5,43 +5,45 @@ description: Trigger this if the user says 'council'.
 
 # Council
 
-Before an audit, address outstanding PR comments, fix known issues, and run
-relevant checks. Give council the updated implementation; do not defer known
-fixes until reviews return. If the user wants to discard the implementation
-and explore new ideas, skip fixes to code being replaced.
+Before auditing, address outstanding PR comments, fix known issues, and run
+checks (skip fixes to code being replaced).
 
-Bring in three delegates from different providers to help with the user's
-request, usually for review or feedback. Use GPT-6.3 Astra at `xhigh` for the
-Codex seat. For the other seats, pick the latest flagship models at high
-reasoning effort, such as Claude Opus and Gemini Pro. Follow any model or
-effort choices the user specifies.
+Run three read-only delegates in parallel, one from each of three different
+providers: GPT-6.3 Astra at `xhigh` for the Codex seat, and the latest
+flagship models at high reasoning effort for the others, such as Claude Opus
+and Gemini Pro. Follow any model or effort choices the user names.
 
-In T3 Code, use `orchestrator_capabilities` to resolve the models, then
-`delegate_task` to start one delegate per model in parallel. For GPT-6.3 Astra,
-set `target.model` to `gpt-6.3-astra` and `target.options.reasoningEffort` to
-`xhigh`, subject to the user's choices. Elsewhere, use the harness's subagent
-tools. If you cannot reach three providers or run a required model at its
-specified effort, report the limitation instead of substituting.
+In T3 Code, resolve the models with `orchestrator_capabilities` and start each
+with `delegate_task` (for Astra, `target.model: "gpt-6.3-astra"` and
+`target.options.reasoningEffort: "xhigh"`). If you cannot reach three providers
+or run a required model at its effort, report it instead of substituting.
 
-Give each delegate the request and relevant context. For review or feedback,
-keep their work read-only. Collect their responses and summarize the useful
-findings, disagreements, and recommended next steps.
+Keep delegates read-only through the brief, not the harness: leave
+`interactionMode` and `runtimeMode` unset so they inherit yours. Never pass
+`interactionMode: "plan"` or a narrower `runtimeMode`; those can stop a
+delegate for approval on Bash, MCP, and database calls. If you are in Plan mode
+or a supervised runtime mode yourself, tell the user the delegates may stop
+for approval. When the task needs data, tell delegates they may run read-only
+database queries without asking.
 
-When delegates must stay read-only, say so in the brief, not through the
-harness. In T3 Code, leave `interactionMode` and `runtimeMode` unset so each
-delegate inherits your modes. Never pass `interactionMode: "plan"` or a
-narrower `runtimeMode`: those can stop the delegate for human approval on
-Bash and MCP calls, including database queries. If you are in Plan mode or a supervised
-runtime mode yourself, tell the user the delegates may stop for approval. When
-the task needs data, tell delegates they may run read-only database queries
-without asking.
+For code reviews or `council N`, ask each delegate for a score out of 10. Tell
+them to flag low-value or redundant tests and not deduct points for missing
+permanent tests on narrow fixes or UI polish when proof is provided.
 
-For a code review, ask each delegate for a score out of 10.
-Count each full review pass as one round.
-A fresh review after fixes starts a new round.
+## Running rounds
 
-If the work ends in a pull request, put the results in the PR description.
-Put this section before the model and harness line at the end:
+- Verify each delegate's findings against the code as results arrive, but do
+  not edit files until all delegates finish the round.
+- Fix real bugs and run fresh rounds until every delegate hits `N/10` (or is
+  satisfied).
+- Fight scope creep: never add tests or helpers just to chase nits or higher
+  scores. If the PR size starts to grow meaningfully from review changes, stop
+  immediately and check with the user.
+
+## Reporting
+
+Report all results in the thread. If a PR is open, edit the PR description (do
+not post a comment) to place this table before the final attribution line:
 
 ```markdown
 ## Council review
@@ -55,13 +57,4 @@ Rounds: 2
 | Gemini Pro | 7/10 | 9/10 |
 ```
 
-If a delegate gives no score, write `no score`. Do not invent one.
-If the PR is open, edit the description. Do not post a comment for this.
-If there is no PR, put the same results in the final reply only.
-
-If you agree with their recommendations, make the changes and request a fresh
-review after. Continue this process until all delegates are satisfied with the
-outcome.
-
-Do not let repeated reviews result in scope creep. It is your job to fight to
-keep scope limited.
+Write `no score` if a delegate omits one; never invent a score.
