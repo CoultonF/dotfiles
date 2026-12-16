@@ -9,14 +9,16 @@ Before auditing, address outstanding PR comments, fix known issues, and run
 checks (skip fixes to code being replaced).
 
 Run three read-only delegates in parallel, one from each of three different
-providers: GPT-6.3 Astra at `xhigh` for the Codex seat, and the latest
-flagship models at high reasoning effort for the others, such as Claude Opus
-and Gemini Pro. Follow any model or effort choices the user names.
+providers, all at `xhigh` effort: the latest Claude Fable, the latest GPT
+Astra (Codex provider), and Google's latest Gemini Neon (Antigravity provider).
+Follow any model or effort choices the user names.
 
-In T3 Code, resolve the models with `orchestrator_capabilities` and start each
-with `delegate_task` (for Astra, `target.model: "gpt-6.3-astra"` and
-`target.options.reasoningEffort: "xhigh"`). If you cannot reach three providers
-or run a required model at its effort, report it instead of substituting.
+In T3 Code, resolve the newest version of each model with
+`orchestrator_capabilities` and start each with `delegate_task`, setting
+`xhigh` in `target.options` under the effort key it lists for that model
+(Astra: `reasoningEffort`, Neon: `thought_level`). If you cannot reach three
+providers or run a required model at `xhigh`, report it instead of
+substituting.
 
 Keep delegates read-only through the brief, not the harness: leave
 `interactionMode` and `runtimeMode` unset so they inherit yours. Never pass
@@ -52,9 +54,9 @@ Rounds: 2
 
 | Delegate | Round 1 | Round 2 |
 | --- | --- | --- |
-| Claude Opus | 7/10 | 9/10 |
-| GPT-6.3 Astra | 8/10 | 10/10 |
-| Gemini Pro | 7/10 | 9/10 |
+| Claude Fable | 7/10 | 9/10 |
+| GPT Astra | 8/10 | 10/10 |
+| Gemini Neon | 7/10 | 9/10 |
 ```
 
 Write `no score` if a delegate omits one; never invent a score.
