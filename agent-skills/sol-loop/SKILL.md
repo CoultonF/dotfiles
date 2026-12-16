@@ -15,19 +15,20 @@ immediately.
 ## Reviewers
 
 Each round, run two reviewers in parallel with the same brief: OpenAI's latest
-GPT Astra and Google's latest Gemini Neon (Antigravity provider), unless the
+GPT Sol and Google's latest Gemini Neon (Antigravity provider), unless the
 user names other models. Neither may start subagents.
 
 - **T3 Code:** call `orchestrator_capabilities` and pick the latest of each; do
   not hardcode an ID. Start each with `delegate_task` (`role: "review"`,
-  `mode: "async"`) at `xhigh` effort, set in `target.options` (Astra:
+  `mode: "async"`) at `high` effort, set explicitly in `target.options` (Sol:
   `reasoningEffort`, Neon: `thought_level`, as `orchestrator_capabilities`
-  lists them). If a model lacks `xhigh`, tell the user and use its highest
-  level below it. Use a new `clientRequestId` per reviewer per round.
+  lists them), since a model's default effort may be lower. If a model lacks
+  `high`, tell the user and use its highest level below it. Use a new
+  `clientRequestId` per reviewer per round.
 - **Outside T3:** use native subagents set up to run those models and keep
   their IDs.
-- If no route runs Astra, report the blocker. If no route runs Neon, tell the
-  user and continue with Astra alone. Never substitute a model.
+- If no route runs Sol, report the blocker. If no route runs Neon, tell the
+  user and continue with Sol alone. Never substitute a model.
 
 Do not edit scoped files while either review runs. Check one reviewer's
 findings while the other runs. Timeout, error, or no reply is not approval.
@@ -48,12 +49,12 @@ only). Run the relevant checks before sending for review.
 
 ## 2. Review brief
 
-Send this brief to both reviewers in round 1, with id prefix `A` for Astra and
+Send this brief to both reviewers in round 1, with id prefix `S` for Sol and
 `N` for Neon:
 
 ```
 Review only. Do not edit, commit, push, comment on PRs, or start subagents.
-Id prefix: <A|N>
+Id prefix: <S|N>
 Repo: <abs path>
 Base: <sha> (diff with `git diff <base> [-- <paths>]`, plus untracked files in `git status --short`)
 Intent: <1-2 sentences>
@@ -108,7 +109,7 @@ findings and changed code, and mark each old ID as `resolved` or
 Do not push during the loop. Push after approval only if asked. When pushing to
 a PR, add above the model blurb, naming only the reviewers that ran:
 
-`Reviewed with sol-loop: <N> rounds with <Astra display name> and <Neon display name>. Verdict: approved.`
+`Reviewed with sol-loop: <N> rounds with <Sol display name> and <Neon display name>. Verdict: approved.`
 
 Summarize: rounds, models and effort used, diff size before/after, what each
 reviewer changed, declined findings, and whether you pushed.
